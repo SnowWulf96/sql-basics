@@ -1,0 +1,10 @@
+{
+  "slug": "sql-basics",
+  "lessons": 30,
+  "modules": 9,
+  "nodeTests": 8,
+  "executionChecks": 130,
+  "sourceHash": "6d4b9bdc067eb72281b5eceee7c3e1d426aaa96e092e167b95c94e7cbd470659",
+  "status": "passed",
+  "runtime": "Pyodide 0.27.7"
+}
