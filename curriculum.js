@@ -1,3 +1,4 @@
+import {extraLessons} from './extra-lessons.js';
 // SQL Foundations: original teaching material; the browser database is SQLite.
 const docs = {
   select:['SQLite SELECT','https://www.sqlite.org/lang_select.html'],
@@ -225,6 +226,8 @@ L({id:'procedure-errors-atomicity',title:'Errors and atomic business operations'
 ])
 ];
 
+modules.splice(modules.findIndex(m=>m.lessons.some(l=>l.id==='ordinary-ctes'))+1,0,{id:'added-core-foundations',title:"Sets and reusable query interfaces",tagline:'One useful idea at a time.',color:'#a6c8dc',lessons:extraLessons});
+
 export const lessons=modules.flatMap((module,moduleIndex)=>module.lessons.map((lesson,indexInModule)=>({...lesson,moduleId:module.id,moduleTitle:module.title,moduleIndex,indexInModule,color:module.color})));
 export const exampleInput={};
 export const adversarialCases=[
@@ -236,5 +239,7 @@ export const adversarialCases=[
  {name:'latest-row-mixes-columns',lesson:'latest-row-per-group',code:"SELECT customer_id,MAX(order_id),MAX(amount) FROM orders WHERE status='paid' AND customer_id IS NOT NULL GROUP BY customer_id ORDER BY customer_id;"},
  {name:'integer-ratio-truncates',lesson:'ratios-denominators',code:"SELECT 100*(SUM(CASE WHEN status='paid' THEN 1 ELSE 0 END)/COUNT(*)) FROM orders;"}
 ];
+// Core-gap regressions: valid programs with incorrect semantics.
+adversarialCases.push(...[{"name":"union-loses-occurrences","lesson":"union-all-semantics","code":"SELECT email FROM first_list UNION SELECT email FROM second_list ORDER BY email;"},{"name":"table-copy-is-not-view","lesson":"views-and-materialization","code":"CREATE TABLE paid_orders AS SELECT order_id,amount FROM orders WHERE status='paid'; SELECT order_id,amount FROM paid_orders ORDER BY order_id;"}]);
 export const reference=lessons.map(l=>({title:l.title,topic:l.moduleTitle,lesson:l.id,code:l.example,note:l.gotcha,
  playgroundCode:l.setup+(l.language==='sql'?`\nquery = ${JSON.stringify(l.example)}\nbuffer = ""\nlast_rows = []\nfor character in query:\n    buffer += character\n    if character == ";" and sqlite3.complete_statement(buffer):\n        cursor = connection.execute(buffer)\n        if cursor.description:\n            last_rows = cursor.fetchall()\n        buffer = ""\nif buffer.strip():\n    cursor = connection.execute(buffer)\n    if cursor.description:\n        last_rows = cursor.fetchall()\nfor row in last_rows:\n    print(row)\n`:l.example)}));
